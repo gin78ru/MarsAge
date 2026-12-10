@@ -73,6 +73,7 @@ fun everySecond() {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val repo = ProfilesRepo(this)
         setContent {
             MaterialTheme(
