@@ -104,7 +104,6 @@ fun App(repo: ProfilesRepo) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("MARSAGE", color = ACCENT, fontSize = 20.sp, fontFamily = MONO)
             Spacer(Modifier.width(12.dp))
-            Text("треугольная туба: свайп = поворот", color = DIM, fontSize = 10.sp)
             Spacer(Modifier.weight(1f))
             profiles.forEachIndexed { i, p ->
                 TextButtonLite(p.name.take(12), selected = i == pIdx) { pIdx = i }
