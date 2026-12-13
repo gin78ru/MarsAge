@@ -465,7 +465,7 @@ fun FlightsScreen(anchor: ZonedDateTime) {
             color = TXT, fontSize = 14.sp, fontFamily = MONO)
         Spacer(Modifier.height(16.dp))
 
-        Text("СЛЕДУЮЩИЙ: 25.03.2029 · ПЕТЛЯ ОКНА ПЕРЕЛЁТА", color = DIM, fontSize = 12.sp, fontFamily = MONO)
+        Text("СЛЕДУЮЩИЙ: 25.03.2029 · ПЕТЛЯ · ОКНО ПЕРЕЛЁТА", color = DIM, fontSize = 12.sp, fontFamily = MONO)
         Spacer(Modifier.height(20.dp))
         OutlinedButton(onClick = {}) {
             Text("КУПИТЬ БИЛЕТ", color = ACCENT, fontSize = 14.sp, fontFamily = MONO)
