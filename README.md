@@ -35,7 +35,7 @@ The screens are designed as intended: a solar counter with a Martian clock (day 
 получит этот вокально-инструментальный ансамбль в подарок. События можно
 добавлять через «Записать событие» (лимит 9), так что места хватит всем.
 
-[Скачать APK и побаловаться с возрастом и событиями](https://github.com/gin78ru/MarsAge/releases/download/latest/app-debug.apk)
+[Скачать APK и побаловаться с возрастом и событиями](https://github.com/gin78ru/MarsAge/releases/download/latest/MarsAge_v1.0.apk)
 
 
 
