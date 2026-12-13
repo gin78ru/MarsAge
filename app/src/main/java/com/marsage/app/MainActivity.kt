@@ -445,7 +445,7 @@ fun FlightsScreen(anchor: ZonedDateTime) {
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(24.dp))
         Text("БЛИЖАЙШИЕ РЕЙСЫ", color = ACCENT, fontSize = 18.sp, fontFamily = MONO)
-        Text("табло имитатора аэропорта", color = DIM, fontSize = 11.sp)
+        Text("табло имитирует рейсы космопорта", color = DIM, fontSize = 11.sp)
         Spacer(Modifier.height(16.dp))
 
         Text("РЕЙС ОППОЗИЦИЯ", color = TXT, fontSize = 16.sp, fontFamily = MONO)
@@ -465,7 +465,7 @@ fun FlightsScreen(anchor: ZonedDateTime) {
             color = TXT, fontSize = 14.sp, fontFamily = MONO)
         Spacer(Modifier.height(16.dp))
 
-        Text("СЛЕДУЮЩИЙ: 25.03.2029 · ПЕТЛЯЮЩИЙ", color = DIM, fontSize = 12.sp, fontFamily = MONO)
+        Text("СЛЕДУЮЩИЙ: 25.03.2029 · ПЕТЛЯ ОКНА ПЕРЕЛЁТА", color = DIM, fontSize = 12.sp, fontFamily = MONO)
         Spacer(Modifier.height(20.dp))
         OutlinedButton(onClick = {}) {
             Text("КУПИТЬ БИЛЕТ", color = ACCENT, fontSize = 14.sp, fontFamily = MONO)
