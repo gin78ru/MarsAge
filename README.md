@@ -28,8 +28,6 @@ ps MarsAge
 The screens are designed as intended: a solar counter with a Martian clock (day = 24.6231 hours), a bidirectional converter, a circular timer for the year, and a “Nearby Flights” display with the status “AT STATION” and a fair disclaimer.
 
 
-github.com/gin78ru/MarsAge/releases/download/latest/app-debug.apk
-
 ## ВИА в комплекте
 
 Заводская сборка несёт три якоря: Викинг-1, Илья и Маленький марсианин
@@ -37,10 +35,13 @@ github.com/gin78ru/MarsAge/releases/download/latest/app-debug.apk
 получит этот вокально-инструментальный ансамбль в подарок. События можно
 добавлять через «Записать событие» (лимит 9), так что места хватит всем.
 
+[Скачать APK и побаловаться с возрастом](https://github.com/gin78ru/MarsAge/releases/download/latest/app-debug.apk)
+
+
 
 ## Бортовой журнал
 
-### 10:58 17nov2026 Terra gmt+3 -
+### 10:58 17nov2026 Terra gmt+3
 «✅ Сборка проходит в CI», это приятно видеть потом, когда проект вырастет. 
 
 ### 13 декабря 2026 (терианское) · Веха: якорная механика закрыта
@@ -65,3 +66,4 @@ MarsAge, всё сходится как в аптеке:
 высадка 10.10.2018. APK с бесконечной петлёй сохранён в архив как
 артефакт эпохи «до первого восклицательного знака».
  
+### 21:25 13dec2026 Terra gmt+3 First release. 
