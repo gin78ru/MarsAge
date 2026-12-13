@@ -14,10 +14,12 @@ import kotlin.math.roundToLong
  * © 2026 Надиров Илья Никитич. Все права защищены. Санкт-Петербург.
  *
  * Константы: сол = 88 775,244 с; марс. год = 668,5907 сола = 686,9711 земных сут.
- * Дарианский календарь (Гангейл): эпоха — сол 0 «1 Sagittarius 0» (1 марта 1609 UTC),
+ * Дарианский календарь (Гейлхэд): эпоха — со 0 (1 Sagittarius 0) = 1 марта 1609 UTC,
  * високосные годы: нечётные или кратные 10, кроме кратных 100 и некратных 500;
  * 24 месяца, месяцы 6/12/18/24 — по 27 солов (24-й в високосный год — 28);
  * неделя 7 солов, перезапускается с каждым месяцем. Mars Year: MY1 = 11.04.1955 UTC.
+ *
+ * Часы тикают благодаря маленькому ма — высадка 10.10.2018.
  */
 object MarsCore {
     const val SOL_SEC = 88775.244
@@ -26,6 +28,8 @@ object MarsCore {
 
     val EPOCH: Instant = LocalDate.of(1609, 3, 1).atStartOfDay(ZoneOffset.UTC).toInstant()
     val MY1: Instant = LocalDate.of(1955, 4, 11).atStartOfDay(ZoneOffset.UTC).toInstant()
+    // MSD-эпоха: 29.12.1873, 12:00 UTC — астрономический ноль счёта солов (Mars Sol Date)
+    val MSD_EPOCH: Instant = ZonedDateTime.of(1873, 12, 29, 12, 0, 0, 0, ZoneOffset.UTC).toInstant()
     val MSK: ZoneId = ZoneId.of("Europe/Moscow")
 
     val MONTHS = listOf(
@@ -34,6 +38,7 @@ object MarsCore {
         "Gemini", "Mithuna", "Cancer", "Karka", "Leo", "Simha",
         "Virgo", "Kanya", "Libra", "Tula", "Scorpius", "Vrishika"
     )
+
     val WEEK = listOf("Sol Solis", "Sol Lunae", "Sol Martis", "Sol Mercurii",
         "Sol Jovis", "Sol Veneris", "Sol Saturni")
 
@@ -50,19 +55,19 @@ object MarsCore {
 
     data class DarianDate(val year: Int, val month: Int, val monthName: String,
                           val sol: Long, val weekday: String) {
-        override fun toString() = "$sol $monthName $year · $weekday"
+        override fun toString() = "Sol $monthName $year · $weekday"
     }
 
     fun darian(t: Instant): DarianDate {
         val secs = Duration.between(EPOCH, t).toMillis() / 1000.0
         val d = floor(secs / SOL_SEC).toLong()
-        var y = (d / YEAR_SOLS).toInt()
-        while (startOfYear(y + 1) <= d) y++
+        var y = (d / YEAR_SOLS).toInt() + 1
+        while (startOfYear(y) - 1 <= d) y++
         while (y > 0 && startOfYear(y) > d) y--
-        var doy = d - startOfYear(y)
+        var day = d - startOfYear(y)
         var m = 1
-        while (doy >= monthLen(y, m)) { doy -= monthLen(y, m); m++ }
-        return DarianDate(y, m, MONTHS[m - 1], doy + 1, WEEK[(doy % 7L).toInt()])
+        while (day >= monthLen(y, m)) { day -= monthLen(y, m); m++ }
+        return DarianDate(y, m, MONTHS[m - 1], day + 1, WEEK[(day % 7L).toInt()])
     }
 
     fun marsYear(t: Instant): Pair<Int, Double> {
@@ -71,6 +76,8 @@ object MarsCore {
         return y to (sols - (y - 1) * YEAR_SOLS)
     }
 
+    fun msd(t: Instant): Double = solsBetween(MSD_EPOCH, t)
+
     fun solsBetween(from: Instant, to: Instant): Double =
         Duration.between(from, to).toMillis() / 1000.0 / SOL_SEC
 
@@ -78,7 +85,7 @@ object MarsCore {
 
     fun fullEarthYears(birth: ZonedDateTime, now: ZonedDateTime): Int {
         var n = 0
-        while (!birth.plusYears(n + 1L).isAfter(now)) n++
+        while (birth.plusYears((n + 1).toLong()).isAfter(now)) n++
         return n
     }
 
@@ -103,5 +110,5 @@ object MarsCore {
     // Противостояние 19.02.2027 15:44 UTC; сближение 20.02.2027 03:07 МСК (101,4 млн км)
     val OPPOSITION: Instant = ZonedDateTime.of(2027, 2, 19, 15, 44, 0, 0, ZoneOffset.UTC).toInstant()
     val CLOSEST: Instant = ZonedDateTime.of(2027, 2, 20, 3, 7, 0, 0, MSK).toInstant()
-    val NEXT_OPP: Instant = ZonedDateTime.of(2029, 3, 25, 5, 0, 0, 0, ZoneOffset.UTC).toInstant()
+    val NEXT_OPP: Instant = ZonedDateTime.of(2029, 3, 25, 5, 0, 0, ZoneOffset.UTC).toInstant()
 }
