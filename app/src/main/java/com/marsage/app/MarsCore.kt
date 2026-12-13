@@ -110,5 +110,6 @@ object MarsCore {
     // Противостояние 19.02.2027 15:44 UTC; сближение 20.02.2027 03:07 МСК (101,4 млн км)
     val OPPOSITION: Instant = ZonedDateTime.of(2027, 2, 19, 15, 44, 0, 0, ZoneOffset.UTC).toInstant()
     val CLOSEST: Instant = ZonedDateTime.of(2027, 2, 20, 3, 7, 0, 0, MSK).toInstant()
-    val NEXT_OPP: Instant = ZonedDateTime.of(2029, 3, 25, 5, 0, 0, ZoneOffset.UTC).toInstant()
+    val NEXT_OPP: Instant = ZonedDateTime.of(2029, 3, 25, 5, 0, 0, 0, ZoneOffset.UTC).toInstant()
+
 }
