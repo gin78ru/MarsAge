@@ -85,7 +85,7 @@ object MarsCore {
 
     fun fullEarthYears(birth: ZonedDateTime, now: ZonedDateTime): Int {
         var n = 0
-        while (birth.plusYears((n + 1).toLong()).isAfter(now)) n++
+        while (!birth.plusYears((n + 1).toLong()).isAfter(now)) n++
         return n
     }
 
