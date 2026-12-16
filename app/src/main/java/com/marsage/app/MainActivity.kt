@@ -116,6 +116,7 @@ fun App(repo: ProfilesRepo) {
     if (profiles.isEmpty()) return
     val viking = MarsEvent("Викинг-1", "1976-07-20T11:53:06Z", builtin = true)
     var custom by remember { mutableStateOf(repo.loadEvents()) }
+    var pendingDelete by remember { mutableStateOf<MarsEvent?>(null) }
     val events = listOf(viking) + profiles.map { MarsEvent(it.name, it.birthISO) } + custom
     var eIdx by remember { mutableIntStateOf(0) }
     val idx = if (eIdx >= events.size) 0 else eIdx
@@ -134,11 +135,12 @@ fun App(repo: ProfilesRepo) {
                         e.name.take(12),
                         selected = i == idx,
                         onClick = { eIdx = i },
-                        onLongClick = {
-                            if (i >= 1 + profiles.size) {
-                                custom = custom - e
-                                repo.saveEvents(custom)
+                            onLongClick = {
+                                if (i >= 1 + profiles.size) {
+                                    pendingDelete = e
+                                }
                             }
+                         }
                         }
                     )
                 }
@@ -176,6 +178,25 @@ fun App(repo: ProfilesRepo) {
         Spacer(Modifier.height(8.dp))
         StatusStrip(anchor)
     }
+    pendingDelete?.let { victim ->
+    AlertDialog(
+        onDismissRequest = { pendingDelete = null },
+        containerColor = BG,
+        title = { Text("Подтвердите действие", color = TXT, fontSize = 16.sp) },
+        text = { Text("Удалить «${victim.name}»? Встроенные события защищены.", color = DIM, fontSize = 13.sp) },
+        confirmButton = {
+            TextButton(onClick = {
+                custom = custom - victim
+                repo.saveEvents(custom)
+                pendingDelete = null
+            }) { Text("Удалить", color = ACCENT) }
+        },
+        dismissButton = {
+            TextButton(onClick = { pendingDelete = null }) { Text("Отмена", color = DIM) }
+        }
+    )
+}
+
 }
 
 @Composable
