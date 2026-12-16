@@ -116,6 +116,7 @@ fun App(repo: ProfilesRepo) {
     if (profiles.isEmpty()) return
     val viking = MarsEvent("Викинг-1", "1976-07-20T11:53:06Z", builtin = true)
     var custom by remember { mutableStateOf(repo.loadEvents()) }
+    var pendingDelete by remember { mutableStateOf<MarsEvent?>(null) }
     val events = listOf(viking) + profiles.map { MarsEvent(it.name, it.birthISO) } + custom
     var eIdx by remember { mutableIntStateOf(0) }
     val idx = if (eIdx >= events.size) 0 else eIdx
@@ -137,15 +138,13 @@ fun App(repo: ProfilesRepo) {
                         onLongClick = {
                             if (i >= 1 + profiles.size) {
                                 pendingDelete = e
-                            }
 
                             }
                         }
                     )
                 }
             }
-        }
-        
+        } 
         Spacer(Modifier.height(8.dp))
         if (pagerState.currentPage == 0) {
             EventCards(events, idx) { i -> eIdx = i }
