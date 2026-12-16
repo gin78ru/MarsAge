@@ -147,7 +147,7 @@ fun App(repo: ProfilesRepo) {
         Spacer(Modifier.height(8.dp))
 
         if (pagerState.currentPage == 0) {
-            EventCards(events, idx) { i -> idx = i }
+            EventCards(events, idx) { i -> eIdx = i }
             Spacer(Modifier.height(8.dp))
         }
 
