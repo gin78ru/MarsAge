@@ -136,16 +136,17 @@ fun App(repo: ProfilesRepo) {
                         onClick = { eIdx = i },
                         onLongClick = {
                             if (i >= 1 + profiles.size) {
-                                custom = custom - e
-                                repo.saveEvents(custom)
+                                pendingDelete = e
+                            }
+
                             }
                         }
                     )
                 }
             }
         }
+        
         Spacer(Modifier.height(8.dp))
-
         if (pagerState.currentPage == 0) {
             EventCards(events, idx) { i -> eIdx = i }
             Spacer(Modifier.height(8.dp))
@@ -175,7 +176,28 @@ fun App(repo: ProfilesRepo) {
         }
         Spacer(Modifier.height(8.dp))
         StatusStrip(anchor)
+
+            pendingDelete?.let { victim ->
+                AlertDialog(
+                    onDismissRequest = { pendingDelete = null },
+                    containerColor = BG,
+                    title = { Text("Подтвердите действие", color = TXT, fontSize = 16.sp) },
+                    text = { Text("Удалить «${victim.name}»?", color = DIM, fontSize = 13.sp) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            custom = custom - victim
+                            repo.saveEvents(custom)
+                            pendingDelete = null
+                        }) { Text("Удалить", color = ACCENT) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { pendingDelete = null }) { Text("Отмена", color = DIM) }
+            }
+        )
     }
+
+    }
+
 }
 
 @Composable
