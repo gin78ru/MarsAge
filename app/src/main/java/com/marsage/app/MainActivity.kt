@@ -67,6 +67,9 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.roundToLong
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 
 val BG = Color(0xFF0E0B0A)
 val ACCENT = Color(0xFFC1440E)
@@ -143,6 +146,11 @@ fun App(repo: ProfilesRepo) {
         }
         Spacer(Modifier.height(8.dp))
 
+        if (pagerState.currentPage == 0) {
+            EventCards(events, idx) { i -> idx = i }
+            Spacer(Modifier.height(8.dp))
+        }
+
         HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { page ->
             Box(Modifier.fillMaxSize().graphicsLayer {
                 val rel = (page - pagerState.currentPage + pagerState.currentPageOffsetFraction)
@@ -167,6 +175,24 @@ fun App(repo: ProfilesRepo) {
         }
         Spacer(Modifier.height(8.dp))
         StatusStrip(anchor)
+    }
+}
+
+@Composable
+fun EventCards(events: List<MarsEvent>, selected: Int, onSelect: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        events.forEachIndexed { i, e ->
+            Card(
+                onClick = { onSelect(i) },
+                colors = CardDefaults.cardColors(containerColor = BG)
+            ) {
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Text(e.name, color = if (i == selected) ACCENT else TXT,
+                         fontSize = 16.sp, fontFamily = MONO)
+                    Text(e.iso, color = DIM, fontSize = 12.sp, fontFamily = MONO)
+                }
+            }
+        }
     }
 }
 
