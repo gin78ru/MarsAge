@@ -110,7 +110,7 @@ class MainActivity : ComponentActivity() {
         val repo = ProfilesRepo(this)
         setContent {
             MaterialTheme(
-                colorScheme = MaterialTheme.colorScheme.copy(
+                colorScheme = MaterialTheme.colorScheme.copy(        //    e.copy(name = nt)? 
                     primary = ACCENT, background = BG, surface = BG,
                     onBackground = TXT, onSurface = TXT
                 )
@@ -129,28 +129,24 @@ fun App(repo: ProfilesRepo) {
     val viking = MarsEvent("Викинг-1", "1976-07-20T11:53:06Z", builtin = true)
     var custom by remember { mutableStateOf(repo.loadEvents()) }
     var pendingDelete by remember { mutableStateOf<MarsEvent?>(null) }
-
-    // ПРАВКА 5: сборка списка событий с пасхалками
+    var menuFor by remember { mutableStateOf<MarsEvent?>(null) }
+    var pendingRename by remember { mutableStateOf<MarsEvent?>(null) }
+    var renameText by remember { mutableStateOf("") }
     val eggs = if (SHOW_EGGS) EASTER_EGGS else emptyList()
     val events = listOf(viking) + profiles.map { MarsEvent(it.name, it.birthISO) } + eggs + custom
-
-    // ПРАВКА 3: prefs для якоря
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("marsage", android.content.Context.MODE_PRIVATE) }
     var eIdx by remember { mutableIntStateOf(prefs.getInt("anchorIdx", 0)) }
-
     val idx = if (eIdx >= events.size) 0 else eIdx
     val anchor = remember(idx, events) { repo.parse(events[idx].iso) }
     val pagerState = rememberPagerState { 4 }
-    val scope = rememberCoroutineScope()   // ПРАВКА 6
+    val scope = rememberCoroutineScope()
 
     Column(
         Modifier.fillMaxSize().background(BG).systemBarsPadding().padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("MARSAGE", color = ACCENT, fontSize = 20.sp, fontFamily = MONO)
-
-            // ПРАВКА 4: лента событий скрыта на первом экране
             if (pagerState.currentPage != 0) {
                 Spacer(Modifier.width(12.dp))
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
@@ -163,7 +159,6 @@ fun App(repo: ProfilesRepo) {
                                 prefs.edit().putInt("anchorIdx", i).apply()   // ПРАВКА 3
                             },
                             onLongClick = {
-                                // ПРАВКА 5: защита по флагу
                                 if (!e.builtin) pendingDelete = e
                             }
                         )
@@ -357,23 +352,15 @@ fun TextButtonLite(label: String, selected: Boolean, onClick: () -> Unit, onLong
             .padding(horizontal = 6.dp, vertical = 10.dp)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
     )
+} 
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun EventCards(
-    events: List<MarsEvent>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    onLongPress: (MarsEvent) -> Unit
-) {
+fun EventCards(events: List<MarsEvent>, selected: Int, onSelect: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         events.forEachIndexed { i, e ->
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .combinedClickable(
-                        onClick = { onSelect(i) },
-                        onLongClick = { onLongPress(e) }
-                    ),
+                onClick = { onSelect(i) },
                 colors = CardDefaults.cardColors(containerColor = BG),
                 border = if (i == selected) BorderStroke(2.dp, ACCENT) else null
             ) {
@@ -386,7 +373,6 @@ fun EventCards(
         }
     }
 }
-
 }
 
 /* ---------- Статус-строка: MY · MSD · возраст ---------- */
