@@ -81,9 +81,6 @@ val ACCENT = Color(0xFFC1440E)
 val TXT = Color(0xFFF5EDE6)
 val DIM = Color(0xFF9A8F87)
 val MONO = FontFamily.Monospace
-
-// ПРАВКА 5: пасхалки в коде, скрыты до отладки
-
 val EASTER_EGGS = listOf(
     MarsEvent("Илья", "1987-01-20T14:10:00+03:00", builtin = true),
     MarsEvent("Высадка Алисы", "2018-10-10T00:00:00.001+03:00", builtin = true),
