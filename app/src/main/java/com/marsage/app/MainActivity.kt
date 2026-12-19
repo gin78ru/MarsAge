@@ -255,6 +255,72 @@ fun App(repo: ProfilesRepo) {
                 dismissButton = {
                     TextButton(onClick = { pendingDelete = null }) { Text("Отмена", color = DIM) }
                 }
+            ) 
+        }
+
+        menuFor?.let { e ->
+            val canEdit = !e.builtin && custom.any { it.name == e.name && it.iso == e.iso }
+             AlertDialog(
+                onDismissRequest = { menuFor = null },
+                containerColor = BG,
+                title = { Text("«${e.name.take(16)}»", color = TXT, fontSize = 16.sp) },
+                text = {
+                    Text(
+                        if (canEdit) "Выберите действие"
+                        else "Это событие нельзя изменить",
+                        color = DIM, fontSize = 13.sp
+                        )
+                        },
+                confirmButton = {
+                    if (canEdit) Column {
+                        TextButton(onClick = {
+                            renameText = e.name
+                            pendingRename = e
+                            menuFor = null
+                        }) { Text("Переименовать", color = ACCENT) }
+                        TextButton(onClick = {
+                            pendingDelete = e
+                            menuFor = null
+                        }) { Text("Удалить", color = ACCENT) }
+                    } else {
+                        TextButton(onClick = { menuFor = null }) { Text("Понятно", color = DIM) }
+                    }
+                },
+                dismissButton = {
+            TextButton(onClick = { menuFor = null }) { Text("Отмена", color = DIM) }
+        }
+    )
+}
+        pendingRename?.let { victim ->
+            val ci = custom.indexOfFirst { it.name == victim.name && it.iso == victim.iso }
+            AlertDialog(
+                onDismissRequest = { pendingRename = null },
+                containerColor = BG,
+                title = { Text("Переименовать", color = TXT, fontSize = 16.sp) },
+                text = {
+                    OutlinedTextField(
+                        value = renameText,
+                        onValueChange = { renameText = it },
+                        label = { Text("Новое название") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val nt = renameText.trim()
+                        if (nt.isNotEmpty() && ci >= 0) {
+                            custom = custom.mapIndexed { j, e ->
+                                if (j == ci) e.copy(name = nt) else e
+                            }
+                            repo.saveEvents(custom)
+                        }
+                        pendingRename = null
+                    }) { Text("Подтвердить", color = ACCENT) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingRename = null }) { Text("Отмена", color = DIM) }
+                }
             )
         }
     }
