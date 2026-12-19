@@ -203,10 +203,11 @@ fun App(repo: ProfilesRepo) {
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    EventCards(events, idx) { i ->
+                    EventCards(events, idx, onLongPress = { e -> menuFor = e }) { i ->
                         eIdx = i
-                        prefs.edit().putInt("anchorIdx", i).apply()   // ПРАВКА 3
+                        prefs.edit().putInt("anchorIdx", i).apply()
                     }
+
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -290,6 +291,36 @@ fun TextButtonLite(label: String, selected: Boolean, onClick: () -> Unit, onLong
             .padding(horizontal = 6.dp, vertical = 10.dp)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
     )
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun EventCards(
+    events: List<MarsEvent>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onLongPress: (MarsEvent) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        events.forEachIndexed { i, e ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        onClick = { onSelect(i) },
+                        onLongClick = { onLongPress(e) }
+                    ),
+                colors = CardDefaults.cardColors(containerColor = BG),
+                border = if (i == selected) BorderStroke(2.dp, ACCENT) else null
+            ) {
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Text(e.name, color = if (i == selected) ACCENT else TXT,
+                         fontSize = 16.sp, fontFamily = MONO)
+                    Text(e.iso, color = DIM, fontSize = 12.sp, fontFamily = MONO)
+                }
+            }
+        }
+    }
+}
+
 }
 
 /* ---------- Статус-строка: MY · MSD · возраст ---------- */
