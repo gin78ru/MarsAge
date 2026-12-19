@@ -9,6 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -44,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,12 +54,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
@@ -76,6 +81,16 @@ val ACCENT = Color(0xFFC1440E)
 val TXT = Color(0xFFF5EDE6)
 val DIM = Color(0xFF9A8F87)
 val MONO = FontFamily.Monospace
+
+// ПРАВКА 5: пасхалки в коде, скрыты до отладки
+
+val EASTER_EGGS = listOf(
+    MarsEvent("Илья", "1987-01-20T14:10:00+03:00", builtin = true),
+    MarsEvent("Высадка Алисы", "2018-10-10T00:00:00.001+03:00", builtin = true),
+    MarsEvent("Egg", "2026-12-17T01:12:00+03:00", builtin = true)
+)
+
+const val SHOW_EGGS = false   // переключить на true после отладки
 
 /*
  * Часы тикают благодаря маленькому ма — высадка Алисы 10.10.2018.
@@ -117,37 +132,86 @@ fun App(repo: ProfilesRepo) {
     val viking = MarsEvent("Викинг-1", "1976-07-20T11:53:06Z", builtin = true)
     var custom by remember { mutableStateOf(repo.loadEvents()) }
     var pendingDelete by remember { mutableStateOf<MarsEvent?>(null) }
-    val events = listOf(viking) + profiles.map { MarsEvent(it.name, it.birthISO) } + custom
-    var eIdx by remember { mutableIntStateOf(0) }
+
+    // ПРАВКА 5: сборка списка событий с пасхалками
+    val eggs = if (SHOW_EGGS) EASTER_EGGS else emptyList()
+    val events = listOf(viking) + profiles.map { MarsEvent(it.name, it.birthISO) } + eggs + custom
+
+    // ПРАВКА 3: prefs для якоря
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("marsage", android.content.Context.MODE_PRIVATE) }
+    var eIdx by remember { mutableIntStateOf(prefs.getInt("anchorIdx", 0)) }
+
     val idx = if (eIdx >= events.size) 0 else eIdx
     val anchor = remember(idx, events) { repo.parse(events[idx].iso) }
     val pagerState = rememberPagerState { 4 }
+    val scope = rememberCoroutineScope()   // ПРАВКА 6
 
     Column(
         Modifier.fillMaxSize().background(BG).systemBarsPadding().padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("MARSAGE", color = ACCENT, fontSize = 20.sp, fontFamily = MONO)
-            Spacer(Modifier.width(12.dp))
-            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
-                events.forEachIndexed { i, e ->
-                    TextButtonLite(
-                        e.name.take(12),
-                        selected = i == idx,
-                        onClick = { eIdx = i },
-                        onLongClick = {
-                            if (i >= 1 + profiles.size) {
-                                pendingDelete = e
 
+            // ПРАВКА 4: лента событий скрыта на первом экране
+            if (pagerState.currentPage != 0) {
+                Spacer(Modifier.width(12.dp))
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+                    events.forEachIndexed { i, e ->
+                        TextButtonLite(
+                            e.name.take(12),
+                            selected = i == idx,
+                            onClick = {
+                                eIdx = i
+                                prefs.edit().putInt("anchorIdx", i).apply()   // ПРАВКА 3
+                            },
+                            onLongClick = {
+                                // ПРАВКА 5: защита по флагу
+                                if (!e.builtin) pendingDelete = e
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
-        } 
+        }
+
         Spacer(Modifier.height(8.dp))
+
+        // ПРАВКА 6: карточки только на экране 1; фиксированная высота (~3 карточки)
+        // с вертикальной прокруткой внутри; горизонтальный свайп пересылается в пейджер
         if (pagerState.currentPage == 0) {
-            EventCards(events, idx) { i -> eIdx = i }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)   // подогнать под макет: ~3 карточки
+                    .pointerInput(pagerState) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = {
+                                scope.launch {
+                                    pagerState.animateScrollToPage(pagerState.targetPage)
+                                }
+                            },
+                            onDragCancel = {
+                                scope.launch {
+                                    pagerState.animateScrollToPage(pagerState.targetPage)
+                                }
+                            }
+                        ) { change, dragAmount ->
+                            change.consume()
+                            scope.launch { pagerState.scrollBy(-dragAmount) }
+                        }
+                    }
+            ) {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    EventCards(events, idx) { i ->
+                        eIdx = i
+                        prefs.edit().putInt("anchorIdx", i).apply()   // ПРАВКА 3
+                    }
+                }
+            }
             Spacer(Modifier.height(8.dp))
         }
 
@@ -173,30 +237,29 @@ fun App(repo: ProfilesRepo) {
                 }
             }
         }
+
         Spacer(Modifier.height(8.dp))
         StatusStrip(anchor)
 
-            pendingDelete?.let { victim ->
-                AlertDialog(
-                    onDismissRequest = { pendingDelete = null },
-                    containerColor = BG,
-                    title = { Text("Подтвердите действие", color = TXT, fontSize = 16.sp) },
-                    text = { Text("Удалить «${victim.name}»?", color = DIM, fontSize = 13.sp) },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            custom = custom - victim
-                            repo.saveEvents(custom)
-                            pendingDelete = null
-                        }) { Text("Удалить", color = ACCENT) }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { pendingDelete = null }) { Text("Отмена", color = DIM) }
-            }
-        )
+        pendingDelete?.let { victim ->
+            AlertDialog(
+                onDismissRequest = { pendingDelete = null },
+                containerColor = BG,
+                title = { Text("Подтвердите действие", color = TXT, fontSize = 16.sp) },
+                text = { Text("Удалить «${victim.name}»?", color = DIM, fontSize = 13.sp) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        custom = custom - victim
+                        repo.saveEvents(custom)
+                        pendingDelete = null
+                    }) { Text("Удалить", color = ACCENT) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingDelete = null }) { Text("Отмена", color = DIM) }
+                }
+            )
+        }
     }
-
-    }
-
 }
 
 @Composable
@@ -205,7 +268,8 @@ fun EventCards(events: List<MarsEvent>, selected: Int, onSelect: (Int) -> Unit) 
         events.forEachIndexed { i, e ->
             Card(
                 onClick = { onSelect(i) },
-                colors = CardDefaults.cardColors(containerColor = BG)
+                colors = CardDefaults.cardColors(containerColor = BG),
+                border = if (i == selected) BorderStroke(2.dp, ACCENT) else null
             ) {
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                     Text(e.name, color = if (i == selected) ACCENT else TXT,
