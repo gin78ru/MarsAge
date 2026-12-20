@@ -137,7 +137,12 @@ fun App(repo: ProfilesRepo) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("marsage", android.content.Context.MODE_PRIVATE) }
     var eIdx by remember { mutableIntStateOf(prefs.getInt("anchorIdx", 0)) }
-    val idx = if (eIdx >= events.size) 0 else eIdx
+    var eIdx by remember { mutableIntStateOf(prefs.getInt("anchorIdx", 0)) }    //    правка 4 молчаливый сброс индекса
+    val idx = if (eIdx >= events.size) {
+        eIdx = 0
+        prefs.edit().putInt("anchorIdx", 0).apply()
+        0
+    } else eIdx
     val anchor = remember(idx, events) { repo.parse(events[idx].iso) }
     val pagerState = rememberPagerState { 4 }
     val scope = rememberCoroutineScope()
@@ -156,7 +161,7 @@ fun App(repo: ProfilesRepo) {
                             selected = i == idx,
                             onClick = {
                                 eIdx = i
-                                prefs.edit().putInt("anchorIdx", i).apply()   // ПРАВКА 3
+                                prefs.edit().putInt("anchorIdx", i).apply()
                             },
                             onLongClick = {
                                 if (!e.builtin) pendingDelete = e
@@ -169,8 +174,6 @@ fun App(repo: ProfilesRepo) {
 
         Spacer(Modifier.height(8.dp))
 
-        // ПРАВКА 6: карточки только на экране 1; фиксированная высота (~3 карточки)
-        // с вертикальной прокруткой внутри; горизонтальный свайп пересылается в пейджер
         if (pagerState.currentPage == 0) {
             Box(
                 Modifier
@@ -319,26 +322,7 @@ fun App(repo: ProfilesRepo) {
             )
         }
     }
-}
-
-@Composable
-fun EventCards(events: List<MarsEvent>, selected: Int, onSelect: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        events.forEachIndexed { i, e ->
-            Card(
-                onClick = { onSelect(i) },
-                colors = CardDefaults.cardColors(containerColor = BG),
-                border = if (i == selected) BorderStroke(2.dp, ACCENT) else null
-            ) {
-                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                    Text(e.name, color = if (i == selected) ACCENT else TXT,
-                         fontSize = 16.sp, fontFamily = MONO)
-                    Text(e.iso, color = DIM, fontSize = 12.sp, fontFamily = MONO)
-                }
-            }
-        }
-    }
-}
+}    //    правка 2
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -354,13 +338,21 @@ fun TextButtonLite(label: String, selected: Boolean, onClick: () -> Unit, onLong
     )
 } 
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)    //    правка 3
 @Composable
-fun EventCards(events: List<MarsEvent>, selected: Int, onSelect: (Int) -> Unit) {
+fun EventCards(
+    events: List<MarsEvent>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onLongPress: (MarsEvent) -> Unit = {}
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         events.forEachIndexed { i, e ->
             Card(
-                onClick = { onSelect(i) },
+                modifier = Modifier.combinedClickable(
+                    onClick = { onSelect(i) },
+                    onLongClick = { onLongPress(e) }
+                ),
                 colors = CardDefaults.cardColors(containerColor = BG),
                 border = if (i == selected) BorderStroke(2.dp, ACCENT) else null
             ) {
@@ -372,8 +364,7 @@ fun EventCards(events: List<MarsEvent>, selected: Int, onSelect: (Int) -> Unit) 
             }
         }
     }
-}
-}
+}    //    правка 1
 
 /* ---------- Статус-строка: MY · MSD · возраст ---------- */
 
